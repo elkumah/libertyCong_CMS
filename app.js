@@ -81,3 +81,27 @@ app.post("/api/member", async (req, res) => {
 app.listen(3000, () => {
   console.log("Server is running on port 3000");
 });
+
+//update a member by id
+app.put("/api/member/:id", async (req, res) => {
+  const members = await loadMembers();
+  const memberIndex = members.findIndex(
+    (m) => m.id === parseInt(req.params.id),
+  );
+  if (memberIndex === -1) {
+    return res.status(404).json({ error: "Member not found" });
+  }
+  const { firstName, lastName, group, phone } = req.body;
+  if (!firstName || !lastName || !group || !phone) {
+    return res.status(400).json({ error: "Missing required fields" });
+  }
+  members[memberIndex] = {
+    ...members[memberIndex],
+    firstName,
+    lastName,
+    group,
+    phone,
+  };
+  await writeMembers(members);
+  res.json(members[memberIndex]);
+});
