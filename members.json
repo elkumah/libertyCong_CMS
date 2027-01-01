@@ -1,0 +1,58 @@
+[
+  {
+    "id": 1,
+    "firstName": "John",
+    "lastName": "Doe",
+    "group": "Youth",
+    "phone": "123-456-7890"
+  },
+  {
+    "id": 2,
+    "firstName": "Jane",
+    "lastName": "Smith",
+    "group": "Adult",
+    "phone": "987-654-3210"
+  },
+  {
+    "id": 3,
+    "firstName": "Bob",
+    "lastName": "Johnson",
+    "group": "Senior",
+    "phone": "555-123-4567"
+  },
+  {
+    "id": 4,
+    "firstName": "Diana",
+    "lastName": "Dankyi",
+    "group": "Womens",
+    "phone": "0554222333"
+  },
+  {
+    "id": 5,
+    "firstName": "Afua",
+    "lastName": "Bitherman",
+    "group": "Womens",
+    "phone": "0554222444"
+  },
+  {
+    "id": 6,
+    "firstName": "Afua",
+    "lastName": "Bitherman",
+    "group": "Womens",
+    "phone": "0554222444"
+  },
+  {
+    "id": 7,
+    "firstName": "Afua",
+    "lastName": "Bitherman",
+    "group": "Womens",
+    "phone": "0554222444"
+  },
+  {
+    "id": 8,
+    "firstName": "Samuel",
+    "lastName": "Taylor",
+    "group": "Mens",
+    "phone": "0554222144"
+  }
+]
