@@ -1,37 +1,40 @@
 import express from "express";
+import fs from "node:fs/promises";
+import path from "node:path";
+const DATA_FILE = path.join(import.meta.dirname, "members.json");
+
 const app = express();
 
-const members = [
-  {
-    id: 1,
-    firstName: "John",
-    lastName: "Doe",
-    group: "Youth",
-    phone: "123-456-7890",
-  },
-  {
-    id: 2,
-    firstName: "Jane",
-    lastName: "Smith",
-    group: "Adult",
-    phone: "987-654-3210",
-  },
-  {
-    id: 3,
-    firstName: "Bob",
-    lastName: "Johnson",
-    group: "Senior",
-    phone: "555-123-4567",
-  },
-];
+app.use(express.json());
+
+async function loadMembers() {
+  try {
+    const data = await fs.readFile(DATA_FILE, "utf8");
+    return JSON.parse(data);
+  } catch (err) {
+    console.error("Error reading members.json:", err);
+    return [];
+  }
+}
+
+async function writeMembers(members) {
+  try {
+    await fs.writeFile(DATA_FILE, JSON.stringify(members, null, 2));
+  } catch (err) {
+    console.error("Error writing to members.json:", err);
+  }
+}
+
 app.get("/", (req, res) => {
   res.send("Hello World!");
 });
 
-app.get("/api/members", (req, res) => {
+app.get("/api/members", async (req, res, next) => {
+  const members = await loadMembers();
   res.json(members);
 });
-app.get("/api/members/:id", (req, res) => {
+app.get("/api/members/:id", async (req, res) => {
+  const members = await loadMembers();
   const member = members.find((m) => m.id === parseInt(req.params.id));
   if (!member) {
     return res.status(404).json({ error: "Member not found" });
@@ -39,8 +42,9 @@ app.get("/api/members/:id", (req, res) => {
   res.json(member);
 });
 //search for members by first name or last name
-app.get("/api/member/search", (req, res) => {
+app.get("/api/member/search", async (req, res) => {
   const { firstName, lastName } = req.query;
+  const members = await loadMembers();
   let filteredMembers = members;
   firstName &&
     (filteredMembers = filteredMembers.filter((m) =>
@@ -57,17 +61,22 @@ app.get("/api/member/search", (req, res) => {
   res.json(filteredMembers);
 });
 
-app.post("/api/members", (req, res) => {
-  console.log(req.body);
-  //   const newMember = {
-  //     id: members.length + 1,
-  //     firstName: req.body.firstName,
-  //     lastName: req.body.lastName,
-  //     group: req.body.group,
-  //     phone: req.body.phone,
-  //   };
-  //   members.push(newMember);
-  //   res.status(201).json(newMember);
+app.post("/api/member", async (req, res) => {
+  const members = await loadMembers();
+  const { firstName, lastName, group, phone } = req.body;
+  if (!firstName || !lastName || !group || !phone) {
+    return res.status(400).json({ error: "Missing required fields" });
+  }
+  const newMember = {
+    id: members.length + 1,
+    firstName,
+    lastName,
+    group,
+    phone,
+  };
+  members.push(newMember);
+  await writeMembers(members);
+  res.status(201).json(newMember);
 });
 app.listen(3000, () => {
   console.log("Server is running on port 3000");
