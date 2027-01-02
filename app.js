@@ -78,9 +78,6 @@ app.post("/api/member", async (req, res) => {
   await writeMembers(members);
   res.status(201).json(newMember);
 });
-app.listen(3000, () => {
-  console.log("Server is running on port 3000");
-});
 
 //update a member by id
 app.put("/api/member/:id", async (req, res) => {
@@ -104,4 +101,21 @@ app.put("/api/member/:id", async (req, res) => {
   };
   await writeMembers(members);
   res.json(members[memberIndex]);
+});
+
+app.delete("/api/member/:id", async (req, res) => {
+  const members = await loadMembers();
+  const memberIndex = members.findIndex(
+    (m) => m.id === parseInt(req.params.id),
+  );
+  if (memberIndex === -1) {
+    return res.status(404).json({ error: "Member not found" });
+  }
+  members.splice(memberIndex, 1);
+  await writeMembers(members);
+  res.json({ message: "Member deleted successfully" });
+});
+
+app.listen(3000, () => {
+  console.log("Server is running on port 3000");
 });
